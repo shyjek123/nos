@@ -63,10 +63,12 @@ gsettings set org.gnome.desktop.wm.keybindings switch-to-workspace-4 "['<Super>4
 gsettings set org.gnome.desktop.wm.keybindings switch-to-workspace-5 "['<Super>5']" 2>/dev/null || true
 gsettings set org.gnome.desktop.wm.keybindings switch-to-workspace-6 "['<Super>6']" 2>/dev/null || true
 
-echo "==> Applying C8 Base theme (Omakub-style single wallpaper + full ANSI terminal)"
+echo "==> Applying C8 Base theme (full ANSI terminal + Pictures/wallpapers background)"
 rm -f "$HOME/.local/share/backgrounds/"*slideshow*.xml 2>/dev/null || true
 # shellcheck disable=SC1091
 source "$NOS_PATH/themes/switch-theme.sh" c8-base
+# shellcheck disable=SC1091
+source "$NOS_PATH/install/desktop/set-wallpaper.sh"
 
 echo "==> Refreshing launchers / removing Omakub leftovers"
 # shellcheck disable=SC1091

@@ -14,13 +14,25 @@ gsettings set org.gnome.desktop.interface accent-color "$NOS_THEME_COLOR" 2>/dev
 BACKGROUND_ORG_PATH="$NOS_ROOT/themes/$NOS_THEME_BACKGROUND"
 BACKGROUND_DEST_DIR="$HOME/.local/share/backgrounds"
 BACKGROUND_DEST_PATH="$BACKGROUND_DEST_DIR/$(echo $NOS_THEME_BACKGROUND | tr '/' '-')"
+WALLPAPER_SCRIPT="$NOS_ROOT/bin/nos-set-wallpaper.sh"
+PICTURES_DIR="${XDG_PICTURES_DIR:-}"
+if [[ -z "$PICTURES_DIR" ]] && command -v xdg-user-dir >/dev/null 2>&1; then
+  PICTURES_DIR="$(xdg-user-dir PICTURES 2>/dev/null || true)"
+fi
+PICTURES_DIR="${PICTURES_DIR:-$HOME/Pictures}"
+USER_WALLPAPER_DIR="$PICTURES_DIR/wallpapers"
 
 if [ ! -d "$BACKGROUND_DEST_DIR" ]; then mkdir -p "$BACKGROUND_DEST_DIR"; fi
 
-[ ! -f $BACKGROUND_DEST_PATH ] && cp $BACKGROUND_ORG_PATH $BACKGROUND_DEST_PATH
-gsettings set org.gnome.desktop.background picture-uri $BACKGROUND_DEST_PATH
-gsettings set org.gnome.desktop.background picture-uri-dark $BACKGROUND_DEST_PATH
-gsettings set org.gnome.desktop.background picture-options 'zoom'
+# Prefer the user's photo library. Theme apply keeps the current boot wallpaper.
+if [[ -x "$WALLPAPER_SCRIPT" ]] && find "$USER_WALLPAPER_DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null | grep -q .; then
+  bash "$WALLPAPER_SCRIPT" --apply
+else
+  [ ! -f $BACKGROUND_DEST_PATH ] && cp $BACKGROUND_ORG_PATH $BACKGROUND_DEST_PATH
+  gsettings set org.gnome.desktop.background picture-uri $BACKGROUND_DEST_PATH
+  gsettings set org.gnome.desktop.background picture-uri-dark $BACKGROUND_DEST_PATH
+  gsettings set org.gnome.desktop.background picture-options 'zoom'
+fi
 
 # --- Terminals: full ANSI 16-color palette (Omakub-style) ---
 # Every colorized CLI (ls/eza/git/grep/bat --theme=ansi/…) maps through these slots.

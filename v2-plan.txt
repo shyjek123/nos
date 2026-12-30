@@ -1,0 +1,4 @@
+this is the file for planning the remake of NOS onto a official Debian OS minimal image
+
+
+note: ensure you download the latest debian minimal iso: debian-live-13.7.0-amd64-standard.iso
